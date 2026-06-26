@@ -1,0 +1,36 @@
+services:
+  jenkins:
+    image: jenkins/jenkins:lts-jdk17
+    container_name: jenkins
+    user: root
+    restart: always
+    ports:
+      - 8085:8080
+      - 50000:50000
+    volumes:
+      - jenkins_data:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /usr/bin/docker:/usr/bin/docker
+      - /etc/localtime:/etc/localtime
+      - /opt/jenkins-certs/ca.crt:/tmp/ca.crt:ro   # 挂载CA证书
+      - /opt/jenkins-certs/ca.crt:/usr/local/share/ca-certificates/caddy-ca.crt
+    environment:
+      - JAVA_OPTS="-Djenkins.install.runSetupWizard=false"
+        #entrypoint: >
+        #bash -c "
+        #keytool -importcert -noprompt -trustcacerts -alias mycompany-ca -file /tmp/ca.crt -keystore $JAVA_HOME/lib/security/cacerts -storepass changeit || true
+        #&& exec /sbin/tini -- /usr/local/bin/jenkins.sh
+        # "
+    networks:
+      - jenkins-net
+    extra_hosts:
+      - "updates.jenkins.io:13.250.123.36"
+      - "get.jenkins.io:13.250.123.36"
+
+volumes:
+  jenkins_data:
+
+networks:
+  jenkins-net:
+    external: true
+

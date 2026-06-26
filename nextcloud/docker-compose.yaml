@@ -1,0 +1,38 @@
+version: "3.8"
+
+services:
+  db:
+    image: mariadb:11
+    container_name: nextcloud_db
+    restart: always
+    command: --transaction-isolation=READ-COMMITTED --binlog-format=ROW
+    environment:
+      MYSQL_ROOT_PASSWORD: example_root_password   # 数据库 root 密码
+      MYSQL_DATABASE: nextcloud                    # 数据库名
+      MYSQL_USER: nextcloud_user                   # 数据库用户
+      MYSQL_PASSWORD: example_password            # 数据库用户密码
+    volumes:
+      - db_data:/var/lib/mysql
+
+  app:
+    image: nextcloud:28
+    container_name: nextcloud_app
+    restart: always
+    ports:
+      - 12080:80                                  # 外部访问端口
+    links:
+      - db
+    environment:
+      MYSQL_HOST: db
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud_user
+      MYSQL_PASSWORD: example_password
+    volumes:
+      - nextcloud_data:/var/www/html
+    depends_on:
+      - db
+
+volumes:
+  db_data:
+  nextcloud_data:
+

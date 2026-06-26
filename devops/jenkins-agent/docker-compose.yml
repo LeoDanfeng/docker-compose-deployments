@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  jenkins-agent:
+    image: jenkins/inbound-agent:rhel-ubi9-jdk17
+    container_name: jenkins-agent
+    user: root
+    environment:
+      - JENKINS_URL=http://jenkins:8080  # Jenkins 控制器的 URL
+      - JENKINS_AGENT_NAME=agent-1                   # 必须与节点配置的名称一致
+      - JENKINS_SECRET=e10acff54468085a27bed1f0912b0787197ac6060e3bd1e0f04263f3bba48182
+      - JENKINS_AGENT_WORKDIR=/home/jenkins/agent         # 工作目录（与节点配置一致）
+      - JENKINS_WEB_SOCKET=true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock         # 允许在容器内运行 Docker 命令（可选）
+      - ./jenkins-agent-data:/home/jenkins/agent          # 持久化工作目录（宿主机路径）
+      - /usr/bin/docker:/usr/bin/docker 
+    privileged: true                                      # 启用特权模式（如需 Docker-in-Docker）
+    restart: unless-stopped                              # 自动重启策略
+    networks:
+      - jenkins-net
+networks:
+  jenkins-net:
+    external: true
+    name: jenkins-net

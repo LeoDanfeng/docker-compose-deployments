@@ -1,0 +1,16 @@
+version: '3.8'
+services:
+  registry:
+    image: registry:2
+    container_name: registry
+    restart: always
+    volumes:
+      - registry-data:/var/lib/registry
+    networks:
+      - registry-net
+volumes:
+  registry-data:
+networks:
+  registry-net:
+    external: true
+    name: registry-net

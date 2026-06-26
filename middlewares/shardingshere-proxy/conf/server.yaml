@@ -1,0 +1,16 @@
+mode:
+  type: Standalone
+  repository:
+    type: JDBC
+
+authority:
+  users:
+    - user: root
+      password: root@mc
+  privilege:
+    type: ALL_PERMITTED
+
+props:
+  proxy-port: 3307
+  sql-show: true
+  log-level: DEBUG

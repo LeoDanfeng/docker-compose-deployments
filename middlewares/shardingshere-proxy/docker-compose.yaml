@@ -1,0 +1,16 @@
+version: '3.8'
+services:
+  shardingsphere-proxy:
+    image: apache/shardingsphere-proxy:5.4.1
+    container_name: shardingsphere-proxy
+    restart: always
+    ports:
+      - 3309:3307  
+    volumes:
+      - ./conf:/opt/shardingsphere-proxy/conf
+      - ./ext-lib:/opt/shardingsphere-proxy/ext-lib
+    networks:
+      - mysql-net
+networks:
+  mysql-net:
+    external: true

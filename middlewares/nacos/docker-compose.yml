@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  nacos-server:
+    image: nacos/nacos-server:v2.2.3  # 推荐使用稳定版本[3,6](@ref)
+    container_name: nacos-server
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "8848:8848"
+      - "9848-9849:9848-9849"
+    environment:
+      - MODE=standalone           # 单机模式
+      - SPRING_DATASOURCE_PLATFORM=mysql
+      - MYSQL_SERVICE_HOST=nacos-mysql  # 指向MySQL服务名称
+      - MYSQL_SERVICE_PORT=3306
+      - MYSQL_SERVICE_DB_NAME=nacos_config  # 数据库名需与初始化脚本一致[6,8](@ref)
+      - MYSQL_SERVICE_USER=nacos
+      - MYSQL_SERVICE_PASSWORD=nacos@2024
+      - MYSQL_SERVICE_DB_PARAM=characterEncoding=utf8&connectTimeout=1000&socketTimeout=3000&autoReconnect=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+      - NACOS_AUTH_ENABLE=true
+      - NACOS_AUTH_TOKEN=yQPYfEo4GL+F3rVw9sEK8LrheidIM6qXDkPTArr+G/8=
+      - NACOS_AUTH_IDENTITY_KEY=cronidkey
+      - NACOS_AUTH_IDENTITY_VALUE=cronidvalue
+      - NACOS_AUTH_IDENTITY_REQUIRED=true
+    volumes:
+      - ./nacos/logs:/home/nacos/logs  # 日志持久化[6](@ref)
+      - ./nacos/data:/home/nacos/data  # 配置数据持久化[6](@ref)
+    depends_on:
+      nacos-mysql:
+        condition: service_healthy
+    networks:
+      - nacos-net
+
+  nacos-mysql:
+    image: mysql:8.0              # MySQL 8.x版本[6,8](@ref)
+    container_name: nacos-mysql
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "8847:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=root@2024
+      - MYSQL_DATABASE=nacos_config  # 需与Nacos配置一致
+      - MYSQL_USER=nacos
+      - MYSQL_PASSWORD=nacos@2024
+    volumes:
+      - ./mysql/data:/var/lib/mysql  # 数据持久化[6,8](@ref)
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+    networks:
+      - nacos-net
+
+networks:
+  nacos-net:
+    external: true

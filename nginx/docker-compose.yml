@@ -1,0 +1,46 @@
+version: '3.8'
+services:
+  nginx:
+    image: nginx:1.28.0
+    container_name: nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"  
+    volumes:
+      - ./config/nginx.conf:/etc/nginx/nginx.conf
+      - ./config/conf.d:/etc/nginx/conf.d
+      - ./config/tcp.d:/etc/nginx/tcp.d
+      - ./logs:/var/log/nginx
+      - ./ssl:/etc/ssl  
+    environment:
+      TZ: Asia/Shanghai 
+    networks:
+      - nginx-net
+      - jenkins-net
+      - gitlab-net
+      - registry-net
+      - xxl-net
+      - redis-net
+      - nacos-net
+      - mysql-net
+      - harbor
+networks:
+  nginx-net:
+    external: true
+  jenkins-net:
+    external: true
+  gitlab-net:
+    external: true
+  registry-net:
+    external: true
+  xxl-net:
+    external: true
+  redis-net:
+    external: true
+  nacos-net:
+    external: true
+  mysql-net:
+    external: true
+  harbor:
+    external: true
